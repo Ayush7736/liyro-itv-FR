@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Jarvis Video AI</title>
+</head>
+
+<body style="font-family: sans-serif; text-align: center; padding: 20px;">
+
+<h2>🔥 Jarvis Video Generator</h2>
+
+<!-- ================= GPU CONNECT ================= -->
+<h3>Connect GPU (Kaggle)</h3>
+
+<input id="gpu" placeholder="Paste Kaggle ngrok URL"
+       style="width:350px; padding:8px;" />
+
+<br><br>
+
+<button onclick="updateGPU()">Connect GPU</button>
+
+<p id="gpuStatus"></p>
+
+<hr>
+
+<!-- ================= VIDEO GENERATION ================= -->
+<h3>Generate Video</h3>
+
+<input id="prompt" placeholder="Enter prompt"
+       style="width:350px; padding:8px;" />
+
+<br><br>
+
+<button onclick="generate()">Generate Video</button>
+
+<p id="status"></p>
+
+<br>
+
+<video id="video" controls width="500"></video>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+
+const BACKEND = "https://liyro-itv-be.onrender.com";
+
+// 🔹 Connect GPU
+async function updateGPU() {
+  const url = document.getElementById("gpu").value;
+  const status = document.getElementById("gpuStatus");
+
+  if (!url) {
+    status.innerText = "❌ Enter URL";
+    return;
+  }
+
+  status.innerText = "Connecting...";
+
+  try {
+    await fetch(BACKEND + "/update-gpu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url })
+    });
+
+    status.innerText = "✅ GPU Connected";
+
+  } catch (err) {
+    status.innerText = "❌ Failed to connect";
+  }
+}
+
+
+// 🔹 Generate Video
+async function generate() {
+  const prompt = document.getElementById("prompt").value;
+  const status = document.getElementById("status");
+
+  if (!prompt) {
+    status.innerText = "❌ Enter prompt";
+    return;
+  }
+
+  status.innerText = "Generating... ⏳";
+
+  try {
+    const res = await fetch(BACKEND + "/generate-video", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt })
+    });
+
+    if (!res.ok) throw new Error();
+
+    const blob = await res.blob();
+    const videoURL = URL.createObjectURL(blob);
+
+    document.getElementById("video").src = videoURL;
+
+    status.innerText = "✅ Done";
+
+  } catch (err) {
+    status.innerText = "❌ Failed (check GPU connection)";
+  }
+}
+
+</script>
+
+</body>
+</html>
